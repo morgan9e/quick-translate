@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Quick Translate settings</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="options">
+  <h1>Quick Translate settings</h1>
+  <form id="form">
+    <label>API base URL
+      <input id="baseUrl" type="url" required placeholder="https://openrouter.ai/api/v1">
+    </label>
+    <label>API key
+      <input id="apiKey" type="password" autocomplete="off" placeholder="sk-or-…">
+    </label>
+    <label>Model
+      <input id="model" list="models" required placeholder="anthropic/claude-sonnet-5.5">
+      <datalist id="models"></datalist>
+    </label>
+    <div class="two">
+      <label>My language <input id="mine" required></label>
+      <label>Other language <input id="theirs" required></label>
+    </div>
+    <label>Prompt
+      <textarea id="prompt" rows="6"></textarea>
+    </label>
+    <p class="hint">Use <code>{to}</code> for target language</p>
+    <label class="check"><input id="autoPaste" type="checkbox"> Translate the clipboard when the popup opens</label>
+    <label class="check"><input id="autoCopy" type="checkbox"> Copy the translation to the clipboard when done</label>
+    <label class="check"><input id="backCheck" type="checkbox"> When I write in my language, translate the result back so I can check it</label>
+    <label class="check"><input id="keepLog" type="checkbox"> Keep a translation log (<a href="log.html" target="_blank">open</a>)</label>
+    <div class="row">
+      <button type="button" id="resetPrompt" class="ghost">Reset prompt</button>
+      <span id="status" class="status"></span>
+      <button type="submit">Save</button>
+    </div>
+  </form>
+  <script src="common.js"></script>
+  <script src="llm.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">
+    <rect width="16" height="16" fill="#fff"/>
+    <path transform="translate(6.228 15.711) scale(0.006793 -0.006793)" d="M1423 0H1112L993 352H440L324 0H13L558 1472H887ZM922 578 742 1111Q731 1143 719 1233H712Q704 1166 687 1113L506 578Z" fill="#000" stroke="#000" stroke-width="323.8" stroke-linejoin="round"/>
+  </mask>
+  <g fill="#ffffff">
+    <g mask="url(#gap)"><path transform="translate(-0.392 10.675) scale(0.006059 -0.006059)" d="M1980 29 1839 -150Q1402 -9 1034 285Q715 -5 227 -158L82 20Q487 119 881 426Q633 676 522 1065Q482 917 360 764L184 911Q318 1059 379 1225H143V1434H926V1714H1141V1434H1923V1225H1542Q1472 753 1186 434Q1579 119 1980 29ZM1327 1225H698Q807 768 1032 573Q1275 848 1327 1225Z"/></g>
+    <path transform="translate(6.228 15.711) scale(0.006793 -0.006793)" d="M1423 0H1112L993 352H440L324 0H13L558 1472H887ZM922 578 742 1111Q731 1143 719 1233H712Q704 1166 687 1113L506 578Z"/>
+  </g>
+</svg>

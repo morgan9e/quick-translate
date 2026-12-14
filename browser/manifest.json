@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Quick Translate",
+  "version": "0.0.3",
+  "description": "Toolbar translator",
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg",
+    "128": "icons/icon.svg"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "quicktranslate@devpg.net",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["personalCommunications"] }
+    }
+  },
+  "permissions": ["storage", "menus", "clipboardRead", "clipboardWrite"],
+  "host_permissions": ["https://openrouter.ai/*"],
+  "optional_host_permissions": ["<all_urls>"],
+  "background": { "scripts": ["background.js"] },
+  "action": {
+    "default_title": "Quick Translate",
+    "default_icon": "icons/icon-dark.svg",
+    "theme_icons": [
+      { "light": "icons/icon-light.svg", "dark": "icons/icon-dark.svg", "size": 16 },
+      { "light": "icons/icon-light.svg", "dark": "icons/icon-dark.svg", "size": 32 }
+    ],
+    "default_popup": "popup.html",
+    "default_area": "navbar"
+  },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+T" },
+      "description": "Open Quick Translate"
+    }
+  }
+}
