@@ -698,8 +698,8 @@ class MainForm : Form
 
     CancellationTokenSource ctl;
     string lastText = "";
+    string lastTried = "";
     string lastClip = null;
-    string[] last;
     bool statusErr;
     SettingsForm settingsForm;
     LogForm logForm;
@@ -775,8 +775,7 @@ class MainForm : Form
         var newest = store.ReadLog().FirstOrDefault();
         if (newest != null)
         {
-            last = new[] { newest.Input, newest.Output, newest.Back };
-            lastText = newest.Input;
+            lastText = lastTried = newest.Input;
             input.Text = newest.Input;
             output.Text = newest.Output;
             if (newest.Back.Length > 0) { back.Text = newest.Back; back.Visible = true; }
@@ -971,6 +970,19 @@ class MainForm : Form
         catch { return false; }
     }
 
+    [DllImport("user32.dll")] static extern IntPtr GetClipboardOwner();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+
+    bool IsOwnText(string clip)
+    {
+        uint pid;
+        GetWindowThreadProcessId(GetClipboardOwner(), out pid);
+        if (pid == System.Diagnostics.Process.GetCurrentProcess().Id) return true;
+        clip = clip.Replace("\r\n", "\n");
+        Func<string, bool> same = t => t.Replace("\r\n", "\n").Trim() == clip;
+        return same(input.Text) || same(output.Text) || same(back.Text) || store.ReadLog().Take(50).Any(e => same(e.Output));
+    }
+
     void CheckClipboard()
     {
         if (!cfg.AutoPaste) return;
@@ -978,8 +990,9 @@ class MainForm : Form
         if (clip.Length == 0 || clip == lastClip) return;
         lastClip = clip;
         if (LooksSecretOrLink(clip) || clip.Length > MaxAuto) return;
-        if (last != null && Array.IndexOf(last, clip) >= 0) return;
-        if (clip == input.Text.Trim()) return;
+        if (Lang.Direction(cfg, clip) == "out" || IsOwnText(clip)) return;
+        string draft = input.Text.Trim();
+        if (draft.Length > 0 && draft != lastTried) return;
         input.Text = clip;
         input.Focus();
         input.SelectAll();
@@ -1022,7 +1035,7 @@ class MainForm : Form
     {
         string text = input.Text.Trim();
         if (text.Length == 0) return;
-        lastText = text;
+        lastText = lastTried = text;
         if (cfg.ApiKey.Length == 0 && cfg.IsOpenRouter) { SetStatus("Add your API key first.", true, true); return; }
         if (ctl != null) ctl.Cancel();
         var my = ctl = new CancellationTokenSource();
@@ -1043,13 +1056,12 @@ class MainForm : Form
             if (!live()) return;
             if (result.Length == 0) { SetStatus("The model returned nothing.", true); return; }
             SetOutput(result);
-            last = new[] { text, result, "" };
             string logId = null;
             if (c.KeepLog)
                 try { logId = store.AddLog(text, result, dir == "out" ? c.Theirs : c.Mine, c.Model); } catch { }
 
             bool copied = false;
-            if (c.AutoCopy)
+            if (c.AutoCopy && dir != "in")
             {
                 copied = CopyText(result);
                 if (!copied) SetStatus("Couldn't copy. Select the translation and press Ctrl+C.", true);
@@ -1063,7 +1075,6 @@ class MainForm : Form
                 {
                     string b = (await Llm.Translate(c, c.FillPrompt(c.Mine), result, my.Token, t => { if (live()) SetBack(t, true); })).Trim();
                     if (!live()) return;
-                    last[2] = b;
                     SetBack(b, false);
                     if (logId != null && b.Length > 0) try { store.SetLogBack(logId, b); } catch { }
                 }
@@ -1074,7 +1085,7 @@ class MainForm : Form
                 }
             }
             if (copied) SetStatus("Copied");
-            else if (!c.AutoCopy) SetStatus("");
+            else if (!c.AutoCopy || dir == "in") SetStatus("");
         }
         catch (Exception e)
         {
